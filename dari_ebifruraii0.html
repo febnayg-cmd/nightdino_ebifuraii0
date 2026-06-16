@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For U</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    font-family:'Courier New', monospace;
+    background:linear-gradient(
+        to bottom,
+        #021024,
+        #052659,
+        #5483B3,
+        #7DA0CA
+    );
+}
+
+/* Bintang */
+.stars{
+    position:absolute;
+    width:100%;
+    height:100%;
+}
+
+.star{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:white;
+    border-radius:50%;
+    animation:twinkle 3s infinite;
+}
+
+@keyframes twinkle{
+    50%{
+        opacity:.2;
+    }
+}
+
+/* Halaman Awal */
+.screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    gap:35px;
+}
+
+.dino{
+    font-size:120px;
+    animation:bounce 2s infinite ease-in-out;
+}
+
+@keyframes bounce{
+    50%{
+        transform:translateY(-15px);
+    }
+}
+
+/* Tombol Game */
+.play-btn{
+    padding:16px 60px;
+    font-size:22px;
+    font-weight:bold;
+    letter-spacing:4px;
+    color:white;
+    background:#0b2447;
+    border:4px solid white;
+    border-radius:10px;
+    cursor:pointer;
+
+    box-shadow:
+    0 0 20px rgba(255,255,255,.2),
+    0 6px 0 #03162d;
+
+    transition:.15s;
+}
+
+.play-btn:hover{
+    transform:scale(1.05);
+}
+
+.play-btn:active{
+    transform:translateY(6px);
+    box-shadow:none;
+}
+
+/* Halaman Pesan */
+.message{
+    position:absolute;
+    inset:0;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    color:white;
+    animation:fadeIn 1.5s ease;
+}
+
+.message-dino{
+    font-size:90px;
+    margin-bottom:20px;
+    animation:bounce 2s infinite;
+}
+
+.message h1{
+    font-size:4rem;
+    text-shadow:0 0 20px rgba(255,255,255,.3);
+}
+
+.message p{
+    margin-top:15px;
+    font-size:1.2rem;
+    opacity:.9;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* Responsif */
+@media(max-width:768px){
+
+.dino{
+    font-size:90px;
+}
+
+.message-dino{
+    font-size:70px;
+}
+
+.message h1{
+    font-size:2.2rem;
+}
+
+.play-btn{
+    font-size:18px;
+    padding:14px 40px;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- HALAMAN AWAL -->
+<div class="screen" id="home">
+
+    <div class="dino">🦖</div>
+
+    <button class="play-btn" onclick="showMessage()">
+        PLAY
+    </button>
+
+</div>
+
+<!-- HALAMAN PESAN -->
+<div class="message" id="message">
+
+    <div class="message-dino">🦖</div>
+
+    <h1>Selamat malam for u!</h1>
+
+    <p>Jangan begadang besok kelas, sleep well yaa!.</p>
+
+</div>
+
+<script>
+
+/* Membuat bintang */
+const stars = document.getElementById("stars");
+
+for(let i=0; i<150; i++){
+
+    const star = document.createElement("div");
+
+    star.classList.add("star");
+
+    star.style.left = Math.random()*100 + "%";
+    star.style.top = Math.random()*100 + "%";
+
+    star.style.animationDelay =
+    Math.random()*3 + "s";
+
+    stars.appendChild(star);
+}
+
+/* Suara game retro */
+function playGameSound(){
+
+    const audioCtx =
+    new (window.AudioContext || window.webkitAudioContext)();
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.type = "square";
+
+    osc.frequency.setValueAtTime(
+        300,
+        audioCtx.currentTime
+    );
+
+    osc.frequency.exponentialRampToValueAtTime(
+        700,
+        audioCtx.currentTime + 0.15
+    );
+
+    gain.gain.setValueAtTime(
+        0.15,
+        audioCtx.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + 0.25
+    );
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.25);
+}
+
+/* Tombol Play */
+function showMessage(){
+
+    playGameSound();
+
+    setTimeout(() => {
+
+        document.getElementById("home")
+        .style.display = "none";
+
+        document.getElementById("message")
+        .style.display = "flex";
+
+    }, 400);
+}
+</script>
+
+</body>
+</html>
